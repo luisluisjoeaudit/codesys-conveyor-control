@@ -2,10 +2,10 @@
 
 ## Conveyer Startup Sequence 
 
-### Objective
+## Objective
 My main objective is to create a startup sequence for my conveyor belt that warns nearby workers to step away before the conveyor motors start. I will do this using a specialized TON timer.
 
-### Latching Circuit
+## Latching Circuit
 
 The startup sequence activates a siren for five seconds before the conveyor belt starts. To accomplish this, I added an internal variable called System_Run to create a latching circuit with Start_PB.
 
@@ -15,7 +15,7 @@ The startup sequence activates a siren for five seconds before the conveyor belt
 - A parallel branch with another System_Run contact creates the latching circuit.
 - This allows the operator to release Start_PB without interrupting the startup request.
 
-### Startup Timer and Siren
+## Startup Timer and Siren
 
 I connected Startup_Timer to System_Run, allowing the timer to begin counting toward its five-second preset when System_Run becomes TRUE.
 
@@ -25,7 +25,7 @@ I connected Startup_Timer to System_Run, allowing the timer to begin counting to
 
 ![alt text](../screenshots/Startup_TON_Setup.png)
 
-### Emergency-Stop Response
+## Emergency-Stop Response
 
 In case a fault happens during operation, I have implemented an emergency stop as a normally closed contact near the beginning of the conveyor control logic.
 
@@ -54,7 +54,7 @@ After System_Stop is activated, it will activate both a TON timer set for 5 seco
 
 ![alt text](../screenshots/Motor_OFF_Indication_Light_Negated.png)
 
-## CTU and Sensors
+## Product and Batch Counters and Sensors
 
 My goal is to make a Product_Counter as a CTU to count the number of boxes which go through the conveyer belt using a array of simulated sensors called Product_Sensor. 
 
@@ -68,6 +68,13 @@ My goal is to make a Product_Counter as a CTU to count the number of boxes which
 
 More info about debugging logic in testing.md. 
 
+- It would be highly beneficial to also add a batch counter, so the logistics team can know how much batches have been made and whether production should be increased or decreased. 
+
+![alt text](../screenshots/Quota_Indication.png)
+
+- I decided to make Batch_Complete_Indication into a contact, activating the Batch_Counter CTU. 
+- I will add a HMI so the operator can change the number of batches to meet the day's quota according to the logistics team. 
+- Once the PV have been reached, it will activate a acknowledgement light in the operations room, so the operator can notify logistics and reset the batch number. 
 
 
 

@@ -60,7 +60,7 @@ Include screenshots when they provide useful evidence of the program's state.
 | CT-01 | Activate the product sensor once. | Counter increments by one (CV increases by 1). | Complete | Tested |
 | CT-02 | Keep the product sensor active. | Counter increments only once while the input remains TRUE. | Complete | Tested |
 | CT-03 | Activate the product sensor multiple times. | Counter increments once for each rising edge of the sensor signal. | Complete | Tested |
-| CT-04 | Reach the counter preset value of 10. | Counter output (Q) becomes TRUE when CV reaches PV. | | Not Tested |
+| CT-04 | Reach the counter preset value of 10. | Counter output (Q) becomes TRUE when CV reaches PV. | Complete | Not Tested |
 | CT-05 | Activate the counter reset (PC_Reset). | Counter value (CV) returns to zero and Q becomes FALSE. | Debugged | Tested |
 | CT-06 | Increment the counter after resetting. | Counter resumes counting from zero. | Complete | Tested |
 | CT-07 | Observe the batch-complete indication. | Batch_Complete_Indication activates when the counter reaches its preset. | Complete | Tested |
@@ -82,3 +82,23 @@ Include screenshots when they provide useful evidence of the program's state.
 - Previously, I noticed that I was missing a variable to physically or automatically "activate" PC_Reset, and I was relying on a coil the whole time. 
 - I added a TON preset for 3 seconds and linked PC_Reset as the coil, so the operators can both be notifyed and they do not have to be concerned about clicking a physical button to reset the CTU. This time, everything works accordingly. 
 - The Batch_Complete_Indication can now be turned on and can be automatically turned off through PC_Reset, and the CTU can also automatically reset all after three seconds. 
+
+## Batch Counter
+
+## Batch Counter and Production Quota Testing
+
+| Test ID | Test | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| CT-08 | Complete one product batch. | Batch counter increments by one (CV increases by 1). | Complete | Tested |
+| CT-09 | Keep the batch-complete indication active. | Batch counter increments only once for the completed batch. | Complete | Tested |
+| CT-10 | Complete multiple product batches. | Batch counter increments once for each completed batch. | Complete | Tested |
+| CT-11 | Activate the batch counter reset (Batch_Reset_PB). | Batch counter value (CV) returns to zero and Q becomes FALSE. | Complete | Tested |
+| CT-12 | Complete batches after resetting the batch counter. | Batch counter resumes counting from zero. | Complete |  Tested |
+| CT-13 | Reach the batch counter preset value. | Batch counter output (Q) becomes TRUE when CV reaches PV. | Debugged | Tested |
+| CT-14 | Observe the quota-complete indication. | Quota_Complete_Indication activates when the batch counter reaches its preset. | Complete | Tested |
+| CT-15 | Continue completing batches after reaching the quota. | Quota-complete indication remains active until the production quota is reset or otherwise cleared by the programmed logic. | Complete | Tested |
+
+![alt text](CT-13_Debugged.png)
+
+- CT-13 original setup had a CTU connected directly to the coil. I believe it was a problem with the rung itself, I was using two different steps and put them togther in one rung. 
+- I decided to add a new rung, this time with Batch_Counter.Q connecting directly to Quota_Complete_Indication, this way one rung can count, the other can send the indication light. 
