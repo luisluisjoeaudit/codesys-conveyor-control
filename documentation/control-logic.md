@@ -76,7 +76,35 @@ More info about debugging logic in testing.md.
 - I will add a HMI so the operator can change the number of batches to meet the day's quota according to the logistics team. 
 - Once the PV have been reached, it will activate a acknowledgement light in the operations room, so the operator can notify logistics and reset the batch number. 
 
+## Batch Production Progress Calculations
 
+The purpose of this calculation is to determine the percentage of products completed within the current production batch. The resulting percentage is stored in Batch_Progress and will be used by the HMI production progress bar.
 
+### Calculation
+
+[ 
+Batch_Progress =
+\frac{Product_Counter.CV}{Product_Counter.PV}\times100    
+]
+
+I have separated the following into different rungs so they all follow the necessary steps to execute the mathematical equation above.
+
+1. The current product count (Product_Counter.CV) is converted from INT to REAL using INT_TO_REAL.
+
+2. The product target (Product_Counter.PV) is converted from INT to REAL using INT_TO_REAL.
+
+3. A GT comparison checks whether Product_Counter.PV is greater than zero.
+
+4. The comparison result is stored in Preset_Valid.
+
+5. A normally open Preset_Valid contact controls the DIV block.
+
+6. DIV calculates the current product count divided by the product target and stores the result in Division_Result.
+
+7. A second normally open Preset_Valid contact controls the MUL block.
+
+8. MUL multiplies Division_Result by 100 and stores the final percentage in Batch_Progress.
+
+Images are in testing.md. 
 
 

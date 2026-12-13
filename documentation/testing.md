@@ -102,3 +102,31 @@ Include screenshots when they provide useful evidence of the program's state.
 
 - CT-13 original setup had a CTU connected directly to the coil. I believe it was a problem with the rung itself, I was using two different steps and put them togther in one rung. 
 - I decided to add a new rung, this time with Batch_Counter.Q connecting directly to Quota_Complete_Indication, this way one rung can count, the other can send the indication light. 
+
+## Batch Production Progress — Testing
+
+| Test ID | Test | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| BP-01 | Set product count to 1 with target 10 | Progress = 10% | 10% | Tested |
+| BP-02 | Set product count to 6 with target 10 | Progress = 60% | 60% | Tested |
+| BP-03 | Set product count to 0 with target 10 | Progress = 0% | 0% | Passed |
+| BP-04 | Set product count to 2 with target 10 | Progress = 20% | 20% | Tested |
+| BP-05 | Set product count to 10 with target 10 | Progress = 100% | 100% | Tested |
+| BP-06 | Reset product counter | Progress returns to 0% | 0% | Tested |
+| BP-07 | Set product target to 0 | No division-by-zero error; progress = 0% | 0% | Tested |
+| BP-08 | Set product count above target | Progress remains capped at 100% | 100% | Tested |
+
+- An initial attempt to connect the DIV output directly to the MUL block's EN input resulted in a REAL to BOOL conversion error.
+ - The DIV output is a REAL numerical result, while the the MUL EN input requires a BOOL enable signal.
+ - Introduced an intermediate REAL variable named Division_Result. DIV stores its result in this variable, and MUL reads it as a numerical input on a separate rung.
+
+- The CTU counter values were integers, but the progress calculation required decimal division.
+ - Added two INT_TO_REAL conversion blocks to convert Product_Counter.CV and Product_Counter.PV into REAL variables.
+ - REAL arithmetic preserves fractional results during division, allowing accurate percentage calculations.
+
+ ![alt text](<Conversion Rung.png>)
+
+- A product target of zero would make the division calculation invalid.
+ - Added a GT comparison checking whether Product_Counter.PV is greater than zero. Its result is stored in Preset_Valid, which controls the DIV and MUL rungs.
+ 
+ ![alt text](Batch_Calculation_Rungs.png)

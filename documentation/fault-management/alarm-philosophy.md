@@ -23,5 +23,5 @@
 
 ## 4. Scope
 
-These conventions apply throughout the conveyor control system, including motor monitoring, instrumentation diagnostics, conveyor monitoring, and future HMI/SCADA development.
+These conventions apply throughout the conveyor control system, including motor monitoring, instrumentation diagnostics, conveyor monitoring, and future HMI/SCADA development. 
 

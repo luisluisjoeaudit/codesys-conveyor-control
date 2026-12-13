@@ -28,7 +28,7 @@ Placeholder
 Placeholder 
 
 ## Current Status
-At the moment, the program is awaiting development. 
+At the moment, the program has a fully functional startup and shutdown process and a batch completion program using sensors. A HMI is currently being developed as well as the very first fault handling processes. 
 
 ## Future Improvements
 Planned improvements include:
