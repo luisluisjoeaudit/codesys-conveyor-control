@@ -82,10 +82,9 @@ The purpose of this calculation is to determine the percentage of products compl
 
 ### Calculation
 
-[ 
-Batch_Progress =
-\frac{Product_Counter.CV}{Product_Counter.PV}\times100    
-]
+$$
+Batch\_Progress = \frac{Product\_Counter.CV}{Product\_Counter.PV} \times 100
+$$
 
 I have separated the following into different rungs so they all follow the necessary steps to execute the mathematical equation above.
 

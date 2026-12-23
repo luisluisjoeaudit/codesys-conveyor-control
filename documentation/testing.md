@@ -103,7 +103,7 @@ Include screenshots when they provide useful evidence of the program's state.
 - CT-13 original setup had a CTU connected directly to the coil. I believe it was a problem with the rung itself, I was using two different steps and put them togther in one rung. 
 - I decided to add a new rung, this time with Batch_Counter.Q connecting directly to Quota_Complete_Indication, this way one rung can count, the other can send the indication light. 
 
-## Batch Production Progress — Testing
+## Batch Production Progress 
 
 | Test ID | Test | Expected Result | Actual Result | Status |
 |---|---|---|---|---|
@@ -118,15 +118,61 @@ Include screenshots when they provide useful evidence of the program's state.
 
 - An initial attempt to connect the DIV output directly to the MUL block's EN input resulted in a REAL to BOOL conversion error.
  - The DIV output is a REAL numerical result, while the the MUL EN input requires a BOOL enable signal.
- - Introduced an intermediate REAL variable named Division_Result. DIV stores its result in this variable, and MUL reads it as a numerical input on a separate rung.
+ - Introduced an REAL variable named Division_Result. DIV stores its result in this variable, and MUL reads it as a numerical input on a separate rung.
 
 - The CTU counter values were integers, but the progress calculation required decimal division.
  - Added two INT_TO_REAL conversion blocks to convert Product_Counter.CV and Product_Counter.PV into REAL variables.
  - REAL arithmetic preserves fractional results during division, allowing accurate percentage calculations.
 
- ![alt text](<Conversion Rung.png>)
-
 - A product target of zero would make the division calculation invalid.
  - Added a GT comparison checking whether Product_Counter.PV is greater than zero. Its result is stored in Preset_Valid, which controls the DIV and MUL rungs.
  
- ![alt text](Batch_Calculation_Rungs.png)
+ ![alt text](/screenshots/Batch_Calculation_Rungs.png)
+
+ ## Quota Implementation 
+
+ | Test ID | Test | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| QP-01 | Create the Quota_Progress calculation variables. | All required REAL and BOOL variables are declared correctly. | Five quota-calculation variables were created. | Completed |
+| QP-02 | Build the REAL conversion logic. | Batch_Counter.CV and Batch_Counter.PV are converted into REAL values. | Conversion logic was built. | Completed |
+| QP-03 | Build the preset-validity check. | Quota calculation is only enabled when Batch_Counter.PV > 0. | Preset-validity logic was built. | Completed |
+| QP-04 | Build the percentage calculation. | Converted CV is divided by converted PV, then multiplied by 100. | DIV and MUL logic was built. | Completed |
+| QP-05 | Handle an invalid preset. | When Batch_Counter.PV is 0 or less, Quota_Progress is set to 0.0. | MOVE logic was built to write 0.0 when the preset is invalid. | Completed |
+
+## Quota Runtime 
+
+| Test ID | Test | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| QP-06 | Test 2 completed batches out of a quota of 10. | Quota_Progress displays 20%. | Quota_Progress correctly displayed 20%. | Passed |
+| QP-07 | Test 5 completed batches out of a quota of 10. | Quota_Progress displays 50%. | Quota_Progress correctly displayed 50%. | Passed |
+| QP-08 | Test 8 completed batches out of a quota of 10. | Quota_Progress displays 80%. | Quota_Progress correctly displayed 80%. | Passed |
+| QP-09 | Test 10 completed batches out of a quota of 10. | Quota_Progress displays 100%. | Quota_Progress correctly displayed 100%. | Passed |
+| QP-10 | Test an invalid quota preset (PV = 0). | Quota_Progress displays 0.0%, and division by zero is prevented. | Quota_Progress correctly returned to 0.0%, with the invalid preset preventing division. | Passed |
+
+- QP-06 encountered a unexpected problem regarding the DIV rung. Batch_Counter.CV is 1, while Batch_counter.CV is 10, therefore once divided it should give me 0.1. 
+    - Initally, I thought it was the TON timer lasting too short (reset rung), so I increased it to 8 seconds, however the problem still persisted meaning it was not a problem with my reset. 
+
+    ![alt text](../screenshots/Batch_TON.png)
+
+    - Calculation rungs begun with BC_Valid, however it was deactivated signifying there was a problem came from my Batch_Counter.Q.
+
+    ![alt text](../screenshots/image.png)
+
+    -  Batch_Counter.Q turns on and off temporarily with each completed batch, and the BC_Valid should measure the PV values to ensure we are not dividing by 0. 
+    - Batch_Counter.Q was changed to Batch_Counter.PV, which confirmed my expectations. 
+
+    ![alt text](../screenshots/BC_Valid.png)
+
+## Overall Batch Production
+
+| Test ID | Test | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| BP-09 | Allow the Product_Counter to reach its preset target. | Batch completion is indicated when the product target is reached. | Batch completion was correctly indicated. | Passed |
+| BP-10 | Verify the completed-batch counter after batch completion. | Batch_Counter increments by exactly one. | Batch_Counter correctly incremented by one for each completed batch. | Passed |
+| BP-11 | Verify the active product counter after batch completion. | Product_Counter resets for the next batch without resetting Batch_Counter. | Product_Counter correctly reset while Batch_Counter retained its completed-batch count. | Passed |
+| BP-12 | Verify the HMI after batch production. | Current batch progress, completed batches, and quota progress display correctly. | HMI correctly displayed Current Batch: 8, Completed Batches: 2, and the corresponding progress bars. | Passed |
+| BP-13 | Complete a second consecutive batch. | Batch_Counter increments again by exactly one, and Quota_Progress updates accordingly. | Consecutive batch completion correctly updated the completed-batch count and quota progress. | Passed |
+
+![alt text](../screenshots/HMI_Test.png)
+
+

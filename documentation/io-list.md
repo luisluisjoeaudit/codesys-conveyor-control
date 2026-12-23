@@ -51,7 +51,7 @@ This document lists the variables used in my CODESYS conveyor control project. V
 | Product-counter preset | 10 |
 | Product-counter reset sequence | 3 seconds |
 | Batch-counter preset | Configurable production quota |
-| Batch-counter reset | Manual reset using `Batch_Reset_PB` |
+| Batch-counter reset | Manual reset using Batch_Reset_PB |
 
 
 
